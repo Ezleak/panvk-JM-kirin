@@ -11,11 +11,20 @@
 #include "util/detect_os.h"
 #include "vulkan/vulkan.h"
 
+#ifdef VK_USE_PLATFORM_ANDROID_KHR
+#include <hardware/gralloc.h>
+#if ANDROID_API_LEVEL >= 26
+#include <hardware/gralloc1.h>
+#endif
+#endif
+
 struct panvk_device;
 
 /* ARM gralloc's first private usage bit, and GRALLOC_USAGE_HW_COMPOSER. See panvk_android.c. */
 #define MALI_GRALLOC_USAGE_NO_AFBC (1u << 29)
+#ifndef GRALLOC_USAGE_HW_COMPOSER
 #define GRALLOC_USAGE_HW_COMPOSER  (1u << 11)
+#endif
 
 #ifdef VK_USE_PLATFORM_ANDROID_KHR
 

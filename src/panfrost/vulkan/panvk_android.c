@@ -26,11 +26,6 @@
 #include "vk_device_memory.h"
 #include "vk_util.h"
 
-#include <hardware/gralloc.h>
-#if ANDROID_API_LEVEL >= 26
-#include <hardware/gralloc1.h>
-#endif
-
 bool
 panvk_android_is_gralloc_image(const VkImageCreateInfo *pCreateInfo)
 {
