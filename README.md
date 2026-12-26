@@ -23,7 +23,7 @@ English: PanVK job-manager backend for Kirin devices, based on [JimVulkan/mali-p
 | 后端 | GPU | 麒麟平台示例 |
 | --- | --- | --- |
 | v9 | Mali-G78 | Kirin 9000 / 9000E |
-| v7 | Mali-G76 / G77 / G57 | Kirin 990 / 990 5G / 985 / 980 / 820 |
+| v7 | Mali-G71 / G76 / G77 / G57 | Kirin 960 / 990 / 990 5G / 985 / 980 / 820 |
 | v6 | Mali-G72 / G52 / G51 / G31 | Kirin 970 / 810 / 710 / 710F |
 
 其他要求：
@@ -36,6 +36,7 @@ English: PanVK job-manager backend for Kirin devices, based on [JimVulkan/mali-p
 | 包装层 | Winlator / AdrenoTools 等直接加载 `libvulkan_panfrost.so` 的环境 |
 
 实测机型：**华为 / 荣耀麒麟 Mali-G78 MC24**（Kirin 9000 系列，arch 9，csf 0，kbase UAPI 11.38）。
+Mali-G71（Kirin 960 / Hi3660）属于已构建的 v7 JM 架构目标；该具体设备尚未做实机验证。
 
 **不支持**：CSF 后端的 GPU（arch ≥ 10）不在本包范围；非 Mali 的 GPU（例如 Kirin 9000S / 9010 的 Maleoon）也不支持。
 
