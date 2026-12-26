@@ -1,11 +1,12 @@
 #!/bin/sh
-# Build the driver for Android (arm64, API 31) and package it into dist/.
+# Build the driver for Android (arm64, API 28) and package it into dist/.
 #
 # usage: ./build.sh [path-to-android-ndk]
 #   The NDK can also come from ANDROID_NDK_HOME or ANDROID_NDK_ROOT. Linux only (WSL works): the
 #   first stage builds host tools that need LLVM.
 #   BUILD_DIR overrides the Android build directory (default: build-android).
-#   GRALLOC=0 builds without the libui gralloc backend (see README.md, Gralloc).
+#   GRALLOC=0 (default) uses fallback gralloc for Android 9 compatibility.
+#   GRALLOC=1 enables the IMapper4 gralloc backend, which requires Android 12+ at runtime.
 #
 # Two stages:
 #   1. build-host: mesa_clc, vtn_bindgen2 and panfrost_compile, native, from this tree. They
@@ -34,7 +35,7 @@ esac
 
 BIN="$NDK/toolchains/llvm/prebuilt/$HOST/bin"
 if [ ! -x "$BIN/aarch64-linux-android28-clang" ]; then
-   echo "error: no API 31 arm64 compiler in $BIN" >&2
+   echo "error: no API 28 arm64 compiler in $BIN" >&2
    exit 1
 fi
 
@@ -70,7 +71,7 @@ BUILD="${BUILD_DIR:-build-android}"
 mkdir -p "$BUILD" "$BUILD/pkgconfig-empty"
 
 GRALLOC_DEPS=
-if [ "${GRALLOC:-1}" != 0 ]; then
+if [ "${GRALLOC:-0}" != 0 ]; then
    # Headers from android/gralloc, stand-in libraries generated here: nothing from a device.
    GRALLOC_DEPS="$PWD/$BUILD/gralloc"
    rm -rf "$GRALLOC_DEPS"
