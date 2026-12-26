@@ -78,7 +78,7 @@ def main():
         'packageVersion': count,
         'vendor': 'Mesa',
         'driverVersion': vulkan,
-        'minApi': 31,
+        'minApi': 28,
         'libraryName': 'libvulkan_panfrost.so',
     }
 
