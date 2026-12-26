@@ -1116,12 +1116,10 @@ endif
 if with_platform_android
   dep_android_ui = null_dep
   dep_android_mapper4 = null_dep
-  # XCLIPSE: the IMapper4 gralloc backend in an android-stub (NDK) build. The NDK ships neither the
-  # HIDL mapper@4.0 headers nor the platform libs, so they come from a deps directory: headers
-  # generated with hidl-gen and the SDK's aidl, and the device's own system libs to link against
-  # (Android 12 ones, the oldest supported, so nothing newer is referenced).
+  # XCLIPSE: the IMapper4 gralloc backend in an API 30+ android-stub (NDK) build. Android 9/10
+  # devices do not provide mapper@4.0, so those builds use the generic gralloc fallback instead.
   xclipse_gralloc = get_option('xclipse-gralloc-deps')
-  if xclipse_gralloc != ''
+  if xclipse_gralloc != '' and get_option('platform-sdk-version') >= 30
     dep_android_mapper4 = declare_dependency(
       # Flags rather than include_directories(): meson refuses an absolute path into the
       # source tree, which is where a build directory that generates these usually is.

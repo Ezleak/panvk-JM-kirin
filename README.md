@@ -32,7 +32,7 @@ English: PanVK job-manager backend for Kirin devices, based on [JimVulkan/mali-p
 | --- | --- |
 | 内核驱动 | 原生 Arm kbase（`/dev/mali0`），不是 panthor |
 | kbase UAPI | 11.x；实测 11.38。更老的 UAPI 会自动回退到 64 / 48 字节原子布局 |
-| 系统 | Android 12+（API 31），arm64 |
+| 系统 | Android 9+（API 28），arm64；API 28 及以上构建目标 |
 | 包装层 | Winlator / AdrenoTools 等直接加载 `libvulkan_panfrost.so` 的环境 |
 
 实测机型：**华为 / 荣耀麒麟 Mali-G78 MC24**（Kirin 9000 系列，arch 9，csf 0，kbase UAPI 11.38）。
@@ -64,11 +64,13 @@ English: PanVK job-manager backend for Kirin devices, based on [JimVulkan/mali-p
 
 ## 构建
 
-Linux / WSL，需要 Android NDK（API 31 arm64）、meson、ninja、glslangValidator，以及带 clang / libclc / SPIR-V 翻译器的 LLVM：
+Linux / WSL，需要 Android NDK（arm64，默认 API 28）、meson、ninja、glslangValidator，以及带 clang / libclc / SPIR-V 翻译器的 LLVM：
 
 ```sh
 ./build.sh /path/to/android-ndk
 ```
+
+API 28 是默认目标，以兼容 Android 9。API 28/29 构建不链接 Android 11 引入的 IMapper 4 库，运行时使用通用 gralloc 回退；可用 `ANDROID_API_LEVEL` 覆盖目标 API。
 
 产物为本地的 `dist/mali-panvk-27.0.0-devel.zip`；正式包见 Releases。
 
