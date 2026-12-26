@@ -33,7 +33,7 @@ case "$(uname -s)" in
 esac
 
 BIN="$NDK/toolchains/llvm/prebuilt/$HOST/bin"
-if [ ! -x "$BIN/aarch64-linux-android31-clang" ]; then
+if [ ! -x "$BIN/aarch64-linux-android28-clang" ]; then
    echo "error: no API 31 arm64 compiler in $BIN" >&2
    exit 1
 fi
