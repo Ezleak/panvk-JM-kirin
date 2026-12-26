@@ -76,13 +76,13 @@ if [ "${GRALLOC:-1}" != 0 ]; then
    rm -rf "$GRALLOC_DEPS"
    mkdir -p "$GRALLOC_DEPS"
    cp -r android/gralloc/include android/gralloc/abi_override "$GRALLOC_DEPS/"
-   python3 android/gralloc/mkstubs.py "$BIN/aarch64-linux-android31-clang" "$GRALLOC_DEPS/libs-a12"
+   python3 android/gralloc/mkstubs.py "$BIN/aarch64-linux-android28-clang" "$GRALLOC_DEPS/libs-a12"
 fi
 
 cat > "$BUILD/cross.ini" <<EOF
 [binaries]
-c = '$BIN/aarch64-linux-android31-clang'
-cpp = '$BIN/aarch64-linux-android31-clang++'
+c = '$BIN/aarch64-linux-android28-clang'
+cpp = '$BIN/aarch64-linux-android28-clang++'
 ar = '$BIN/llvm-ar'
 strip = '$BIN/llvm-strip'
 pkg-config = 'pkg-config'
@@ -102,7 +102,7 @@ EOF
 if [ ! -f "$BUILD/build.ninja" ]; then
    meson setup "$BUILD" --cross-file "$BUILD/cross.ini" \
       -Dbuildtype=debugoptimized -Db_ndebug=true \
-      -Dplatforms=android -Dplatform-sdk-version=31 -Dandroid-stub=true -Dandroid-strict=false \
+      -Dplatforms=android -Dplatform-sdk-version=28 -Dandroid-stub=true -Dandroid-strict=false \
       -Dandroid-libbacktrace=disabled \
       -Dvulkan-drivers=panfrost -Dgallium-drivers= -Dvulkan-layers= -Dtools= -Dvideo-codecs= \
       -Dxclipse-gralloc-deps="$GRALLOC_DEPS" \
