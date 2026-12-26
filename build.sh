@@ -33,7 +33,7 @@ case "$(uname -s)" in
 esac
 
 BIN="$NDK/toolchains/llvm/prebuilt/$HOST/bin"
-if [ ! -x "$BIN/aarch64-linux-android28-clang" ]; then
+if [ ! -x "$BIN/aarch64-linux-android31-clang" ]; then
    echo "error: no API 31 arm64 compiler in $BIN" >&2
    exit 1
 fi
@@ -90,13 +90,13 @@ if [ "${GRALLOC:-1}" != 0 ]; then
       echo "error: NDK libc++ config has an unexpected ABI namespace" >&2
       exit 1
    fi
-   python3 android/gralloc/mkstubs.py "$BIN/aarch64-linux-android28-clang" "$GRALLOC_DEPS/libs-a12"
+   python3 android/gralloc/mkstubs.py "$BIN/aarch64-linux-android31-clang" "$GRALLOC_DEPS/libs-a12"
 fi
 
 cat > "$BUILD/cross.ini" <<EOF
 [binaries]
-c = '$BIN/aarch64-linux-android28-clang'
-cpp = '$BIN/aarch64-linux-android28-clang++'
+c = '$BIN/aarch64-linux-android31-clang'
+cpp = '$BIN/aarch64-linux-android31-clang++'
 ar = '$BIN/llvm-ar'
 strip = '$BIN/llvm-strip'
 pkg-config = 'pkg-config'
@@ -116,7 +116,7 @@ EOF
 if [ ! -f "$BUILD/build.ninja" ]; then
    meson setup "$BUILD" --cross-file "$BUILD/cross.ini" \
       -Dbuildtype=debugoptimized -Db_ndebug=true \
-      -Dplatforms=android -Dplatform-sdk-version=28 -Dandroid-stub=true -Dandroid-strict=false \
+      -Dplatforms=android -Dplatform-sdk-version=31 -Dandroid-stub=true -Dandroid-strict=false \
       -Dandroid-libbacktrace=disabled \
       -Dvulkan-drivers=panfrost -Dgallium-drivers= -Dvulkan-layers= -Dtools= -Dvideo-codecs= \
       -Dxclipse-gralloc-deps="$GRALLOC_DEPS" \
