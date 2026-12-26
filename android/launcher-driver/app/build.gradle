@@ -1,0 +1,54 @@
+plugins {
+    id "com.android.application"
+}
+
+def panvkDriverSo = providers.gradleProperty("panvkDriverSo").orNull
+if (panvkDriverSo == null || !file(panvkDriverSo).isFile()) {
+    throw new GradleException("Pass -PpanvkDriverSo=/path/to/libvulkan_panfrost.so")
+}
+
+android {
+    namespace "org.ezleak.panvk.launcherdriver"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "org.ezleak.panvk.launcherdriver"
+        minSdk 28
+        targetSdk 28
+        versionCode 1
+        versionName "1.0.0"
+
+        ndk {
+            abiFilters "arm64-v8a"
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDir layout.buildDirectory.dir("generated/panvk-jniLibs")
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+            keepDebugSymbols += ["**/*.so"]
+        }
+    }
+}
+
+tasks.register("stagePanvkDriver", Copy) {
+    from panvkDriverSo
+    into layout.buildDirectory.dir("generated/panvk-jniLibs/arm64-v8a")
+    rename { "libvulkan_panfrost.so" }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn tasks.named("stagePanvkDriver")
+}

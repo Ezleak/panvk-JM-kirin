@@ -33,7 +33,7 @@ English: PanVK job-manager backend for Kirin devices, based on [JimVulkan/mali-p
 | 内核驱动 | 原生 Arm kbase（`/dev/mali0`），不是 panthor |
 | kbase UAPI | 11.x；实测 11.38。更老的 UAPI 会自动回退到 64 / 48 字节原子布局 |
 | 系统 | Android 9+（API 28），arm64；API 28 及以上构建目标 |
-| 包装层 | Winlator / AdrenoTools 等直接加载 `libvulkan_panfrost.so` 的环境 |
+| 包装层 | Winlator / AdrenoTools，以及 FoldCraftLauncher / ZalithLauncher 2 的自定义 Vulkan 驱动插件 |
 
 实测机型：**华为 / 荣耀麒麟 Mali-G78 MC24**（Kirin 9000 系列，arch 9，csf 0，kbase UAPI 11.38）。
 Mali-G71（Kirin 960 / Hi3660）属于已构建的 v7 JM 架构目标；该具体设备尚未做实机验证。
@@ -73,8 +73,8 @@ Linux / WSL，需要 Android NDK（arm64，默认 API 28）、meson、ninja、gl
 
 API 28 是默认目标，以兼容 Android 9。API 28/29 构建不链接 Android 11 引入的 IMapper 4 库，运行时使用通用 gralloc 回退；可用 `ANDROID_API_LEVEL` 覆盖目标 API。
 
-PanVK 已导出 `vkGetInstanceProcAddr` 并支持 `VK_EXT_headless_surface`。需要绕过窗口显示的 Vulkan swapchain 可设置 `DISPLAY_NO_SURFACE=1`，强制使用 headless swapchain；它是 Mesa `MESA_VK_WSI_HEADLESS_SWAPCHAIN` 的别名，不会把画面显示到手机屏幕。
-这不等于 Minecraft Java 版启动器所需的 OpenGL 渲染器；FoldCraftLauncher 和 ZalithLauncher 不能直接把 PanVK 当作 OpenGL 驱动使用。
+PanVK 已导出 Vulkan ICD 入口 `vk_icdGetInstanceProcAddr`，并支持标准 `vkGetInstanceProcAddr` 查询及 `VK_EXT_headless_surface`。需要绕过窗口显示的 Vulkan swapchain 可设置 `DISPLAY_NO_SURFACE=1`，强制使用 headless swapchain；它是 Mesa `MESA_VK_WSI_HEADLESS_SWAPCHAIN` 的别名，不会把画面显示到手机屏幕。
+CI 另外生成 `PanVK-Mali-FCL-Zalith.apk`，安装后可在 FoldCraftLauncher / ZalithLauncher 2 的 Vulkan 驱动列表中选择 **PanVK Mali (kbase)**。它提供 Vulkan ICD，不是 OpenGL 渲染器；Minecraft Java 版还需要单独安装 Zink 等 OpenGL-over-Vulkan 渲染器插件。
 
 产物为本地的 `dist/mali-panvk-27.0.0-devel.zip`；正式包见 Releases。
 
