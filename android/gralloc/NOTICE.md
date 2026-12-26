@@ -29,9 +29,10 @@ interface definitions named above. Apart from `math/HashCombine.h`, none of the 
 
 ## `abi_override/c++/v1/__config_site`: Apache-2.0 WITH LLVM-exception, the LLVM Project
 
-The NDK's libc++ configuration header with one change, marked in the file: the inline namespace is
-`__1` (the Android platform's libc++) instead of `__ndk1`. Only the gralloc file is compiled with
-it, because the platform libraries it calls pass `std::` types across their interface.
+At build time, the selected NDK's libc++ configuration header is copied here with its inline
+namespace changed from `__ndk1` to `__1` (the Android platform's libc++). Only the gralloc file is
+compiled with it, because the platform libraries it calls pass `std::` types across their
+interface.
 
 ## Link stubs (`stubs.txt`, `mkstubs.py`)
 

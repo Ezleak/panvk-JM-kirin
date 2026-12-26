@@ -75,7 +75,21 @@ if [ "${GRALLOC:-1}" != 0 ]; then
    GRALLOC_DEPS="$PWD/$BUILD/gralloc"
    rm -rf "$GRALLOC_DEPS"
    mkdir -p "$GRALLOC_DEPS"
-   cp -r android/gralloc/include android/gralloc/abi_override "$GRALLOC_DEPS/"
+   cp -r android/gralloc/include "$GRALLOC_DEPS/"
+   LIBCPP_CONFIG_SITE="$BIN/../sysroot/usr/include/c++/v1/__config_site"
+   if [ ! -f "$LIBCPP_CONFIG_SITE" ]; then
+      echo "error: NDK libc++ config not found at $LIBCPP_CONFIG_SITE" >&2
+      exit 1
+   fi
+   mkdir -p "$GRALLOC_DEPS/abi_override/c++/v1"
+   cp "$LIBCPP_CONFIG_SITE" "$GRALLOC_DEPS/abi_override/c++/v1/__config_site"
+   sed -i 's/^#define _LIBCPP_ABI_NAMESPACE __ndk1$/#define _LIBCPP_ABI_NAMESPACE __1/' \
+      "$GRALLOC_DEPS/abi_override/c++/v1/__config_site"
+   if ! grep -q '^#define _LIBCPP_ABI_NAMESPACE __1$' \
+      "$GRALLOC_DEPS/abi_override/c++/v1/__config_site"; then
+      echo "error: NDK libc++ config has an unexpected ABI namespace" >&2
+      exit 1
+   fi
    python3 android/gralloc/mkstubs.py "$BIN/aarch64-linux-android28-clang" "$GRALLOC_DEPS/libs-a12"
 fi
 
