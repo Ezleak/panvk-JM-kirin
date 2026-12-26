@@ -20,4 +20,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lib
-          path: **/libvulkan_panfrost.so
+          path: dist/libvulkan_panfrost.so
