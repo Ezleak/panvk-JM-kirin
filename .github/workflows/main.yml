@@ -21,7 +21,7 @@ jobs:
       - name: 1
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja
+          sudo apt-get install -y meson
           bash build.sh
   
       - name: Upload .so
