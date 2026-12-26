@@ -21,11 +21,27 @@ jobs:
       - name: 1
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson glslang
+          LLVM_VERSION="$(
+            apt-cache search '^clang-[0-9]+$' |
+            awk '{print $1}' |
+            sed 's/^clang-//' |
+            sort -V |
+            tail -n 1
+          )"
+          if [ -z "$LLVM_VERSION" ]; then
+            echo "Unable to determine the available LLVM version" >&2
+            exit 1
+          fi
+          sudo apt-get install -y \
+            meson ninja-build glslang-tools pkg-config \
+            python3-mako python3-packaging python3-yaml \
+            clang llvm-dev libclang-dev \
+            "clang-$LLVM_VERSION" "llvm-$LLVM_VERSION-dev" "libclang-$LLVM_VERSION-dev" \
+            "libclc-$LLVM_VERSION-dev" "libllvmspirvlib-$LLVM_VERSION-dev"
           bash build.sh
   
       - name: Upload .so
         uses: actions/upload-artifact@v4
         with:
           name: lib
-          path: dist/libvulkan_panfrost.so
+          path: dist/*.zip
