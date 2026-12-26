@@ -644,6 +644,11 @@ panvk_per_arch(create_device)(struct panvk_physical_device *physical_device,
    device->vk.check_status = panvk_device_check_status;
    device->vk.get_timestamp = panvk_device_get_timestamp;
    device->vk.copy_sync_payloads = vk_drm_syncobj_copy_payloads;
+   /* kbase emulates sync objects without SYNCOBJ_TRANSFER. Android's
+    * vkQueueSignalReleaseImageANDROID path uses this callback for each present;
+    * leave it unset so the runtime signals the release semaphore with an empty submit. */
+   if (pan_kmod_dev_is_kbase(physical_device->kmod.dev))
+      device->vk.copy_sync_payloads = NULL;
 
    device->kmod.allocator = (struct pan_kmod_allocator){
       .zalloc = panvk_kmod_zalloc,

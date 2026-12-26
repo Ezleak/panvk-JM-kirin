@@ -427,8 +427,12 @@ panvk_GetSwapchainGrallocUsageANDROID(VkDevice device, VkFormat format,
 {
    VkResult result =
       vk_common_GetSwapchainGrallocUsageANDROID(device, format, imageUsage, grallocUsage);
-   if (result == VK_SUCCESS && panvk_android_is_kbase(device))
-      *grallocUsage |= MALI_GRALLOC_USAGE_NO_AFBC | GRALLOC_USAGE_HW_COMPOSER;
+   if (result == VK_SUCCESS && panvk_android_is_kbase(device)) {
+      /* Huawei gralloc on Kirin can still allocate unusable AFBC swapchain buffers even when
+       * NO_AFBC is requested. CPU access usage makes it choose a linear layout instead. */
+      *grallocUsage |= MALI_GRALLOC_USAGE_NO_AFBC | GRALLOC_USAGE_HW_COMPOSER |
+                       GRALLOC_USAGE_SW_READ_RARELY | GRALLOC_USAGE_SW_WRITE_RARELY;
+   }
    return result;
 }
 
@@ -446,6 +450,8 @@ panvk_GetSwapchainGrallocUsage2ANDROID(VkDevice device, VkFormat format,
    if (result == VK_SUCCESS && panvk_android_is_kbase(device)) {
       *grallocProducerUsage |= MALI_GRALLOC_USAGE_NO_AFBC;
       *grallocConsumerUsage |= GRALLOC_USAGE_HW_COMPOSER;
+      *grallocConsumerUsage |= GRALLOC1_CONSUMER_USAGE_CPU_READ;
+      *grallocProducerUsage |= GRALLOC1_PRODUCER_USAGE_CPU_WRITE;
    }
    return result;
 }

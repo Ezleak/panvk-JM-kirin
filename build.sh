@@ -1,17 +1,18 @@
 #!/bin/sh
-# Build the driver for Android (arm64, API 31) and package it into dist/.
+# Build the driver for Android (arm64, API 28 by default) and package it into dist/.
 #
 # usage: ./build.sh [path-to-android-ndk]
 #   The NDK can also come from ANDROID_NDK_HOME or ANDROID_NDK_ROOT. Linux only (WSL works): the
 #   first stage builds host tools that need LLVM.
-#   BUILD_DIR overrides the Android build directory (default: build-android).
+#   ANDROID_API_LEVEL overrides the Android target API (default: 28).
+#   BUILD_DIR overrides the Android build directory (default: build-android-api<level>).
 #   GRALLOC=0 builds without the libui gralloc backend (see README.md, Gralloc).
 #
 # Two stages:
 #   1. build-host: mesa_clc, vtn_bindgen2 and panfrost_compile, native, from this tree. They
 #      compile the driver's OpenCL helper kernels (libpan, poly) at build time, so they have to be
 #      built from the same compiler sources as the driver.
-#   2. build-android: libvulkan_panfrost.so, cross-compiled with the NDK, using those tools,
+#   2. build-android-api<level>: libvulkan_panfrost.so, cross-compiled with the NDK, using those tools,
 #      after generating the link stubs for the gralloc backend (android/gralloc/mkstubs.py).
 #
 # Requires: meson, ninja, python3 (mako, packaging, pyyaml), pkg-config, glslangValidator, and for
@@ -27,14 +28,26 @@ if [ -z "$NDK" ] || [ ! -d "$NDK" ]; then
    exit 1
 fi
 
+ANDROID_API_LEVEL="${ANDROID_API_LEVEL:-28}"
+case "$ANDROID_API_LEVEL" in
+   ''|*[!0-9]*)
+      echo "error: ANDROID_API_LEVEL must be an integer >= 28" >&2
+      exit 1
+      ;;
+esac
+if [ "$ANDROID_API_LEVEL" -lt 28 ]; then
+   echo "error: Android API 28 is the minimum supported target" >&2
+   exit 1
+fi
+
 case "$(uname -s)" in
    Linux*) HOST=linux-x86_64 ;;
    *) echo "error: build on Linux (or WSL); stage 1 needs LLVM" >&2; exit 1 ;;
 esac
 
 BIN="$NDK/toolchains/llvm/prebuilt/$HOST/bin"
-if [ ! -x "$BIN/aarch64-linux-android28-clang" ]; then
-   echo "error: no API 31 arm64 compiler in $BIN" >&2
+if [ ! -x "$BIN/aarch64-linux-android${ANDROID_API_LEVEL}-clang" ]; then
+   echo "error: no API $ANDROID_API_LEVEL arm64 compiler in $BIN" >&2
    exit 1
 fi
 
@@ -66,23 +79,43 @@ PATH="$PWD/$HOSTB/bin:$PATH"
 export PATH
 
 # --- stage 2: the driver ----------------------------------------------------------------------
-BUILD="${BUILD_DIR:-build-android}"
+BUILD="${BUILD_DIR:-build-android-api$ANDROID_API_LEVEL}"
 mkdir -p "$BUILD" "$BUILD/pkgconfig-empty"
 
+if [ -f "$BUILD/build.ninja" ] &&
+   ! grep -Fq "aarch64-linux-android${ANDROID_API_LEVEL}-clang" "$BUILD/cross.ini"; then
+   echo "error: $BUILD targets a different Android API; use a fresh BUILD_DIR" >&2
+   exit 1
+fi
+
 GRALLOC_DEPS=
-if [ "${GRALLOC:-1}" != 0 ]; then
+if [ "${GRALLOC:-1}" != 0 ] && [ "$ANDROID_API_LEVEL" -ge 30 ]; then
    # Headers from android/gralloc, stand-in libraries generated here: nothing from a device.
    GRALLOC_DEPS="$PWD/$BUILD/gralloc"
    rm -rf "$GRALLOC_DEPS"
    mkdir -p "$GRALLOC_DEPS"
-   cp -r android/gralloc/include android/gralloc/abi_override "$GRALLOC_DEPS/"
-   python3 android/gralloc/mkstubs.py "$BIN/aarch64-linux-android28-clang" "$GRALLOC_DEPS/libs-a12"
+   cp -r android/gralloc/include "$GRALLOC_DEPS/"
+   LIBCPP_CONFIG_SITE="$BIN/../sysroot/usr/include/c++/v1/__config_site"
+   if [ ! -f "$LIBCPP_CONFIG_SITE" ]; then
+      echo "error: NDK libc++ config not found at $LIBCPP_CONFIG_SITE" >&2
+      exit 1
+   fi
+   mkdir -p "$GRALLOC_DEPS/abi_override/c++/v1"
+   cp "$LIBCPP_CONFIG_SITE" "$GRALLOC_DEPS/abi_override/c++/v1/__config_site"
+   sed -i 's/^#define _LIBCPP_ABI_NAMESPACE __ndk1$/#define _LIBCPP_ABI_NAMESPACE __1/' \
+      "$GRALLOC_DEPS/abi_override/c++/v1/__config_site"
+   if ! grep -q '^#define _LIBCPP_ABI_NAMESPACE __1$' \
+      "$GRALLOC_DEPS/abi_override/c++/v1/__config_site"; then
+      echo "error: NDK libc++ config has an unexpected ABI namespace" >&2
+      exit 1
+   fi
+   python3 android/gralloc/mkstubs.py "$BIN/aarch64-linux-android${ANDROID_API_LEVEL}-clang" "$GRALLOC_DEPS/libs-a12"
 fi
 
 cat > "$BUILD/cross.ini" <<EOF
 [binaries]
-c = '$BIN/aarch64-linux-android28-clang'
-cpp = '$BIN/aarch64-linux-android28-clang++'
+c = '$BIN/aarch64-linux-android${ANDROID_API_LEVEL}-clang'
+cpp = '$BIN/aarch64-linux-android${ANDROID_API_LEVEL}-clang++'
 ar = '$BIN/llvm-ar'
 strip = '$BIN/llvm-strip'
 pkg-config = 'pkg-config'
@@ -102,7 +135,7 @@ EOF
 if [ ! -f "$BUILD/build.ninja" ]; then
    meson setup "$BUILD" --cross-file "$BUILD/cross.ini" \
       -Dbuildtype=debugoptimized -Db_ndebug=true \
-      -Dplatforms=android -Dplatform-sdk-version=28 -Dandroid-stub=true -Dandroid-strict=false \
+      -Dplatforms=android -Dplatform-sdk-version="$ANDROID_API_LEVEL" -Dandroid-stub=true -Dandroid-strict=false \
       -Dandroid-libbacktrace=disabled \
       -Dvulkan-drivers=panfrost -Dgallium-drivers= -Dvulkan-layers= -Dtools= -Dvideo-codecs= \
       -Dxclipse-gralloc-deps="$GRALLOC_DEPS" \

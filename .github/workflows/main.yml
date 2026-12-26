@@ -1,4 +1,4 @@
-name: Build Android .so
+name: Build Android drivers
 
 on:
   push:
@@ -17,8 +17,25 @@ jobs:
         with:
           ndk-version: r28
           add-to-path: true
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android SDK packaging tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
 
       - name: 1
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: |
           sudo apt-get update
           LLVM_VERSION="$(
@@ -35,13 +52,31 @@ jobs:
           sudo apt-get install -y \
             meson ninja-build glslang-tools pkg-config \
             python3-mako python3-packaging python3-yaml \
+            spirv-tools-dev \
             clang llvm-dev libclang-dev \
             "clang-$LLVM_VERSION" "llvm-$LLVM_VERSION-dev" "libclang-$LLVM_VERSION-dev" \
             "libclc-$LLVM_VERSION-dev" "libllvmspirvlib-$LLVM_VERSION-dev"
           bash build.sh
-  
-      - name: Upload .so
+
+      - name: Package launcher driver plugin
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: |
+          DRIVER_SO="$PWD/build-android-api28/libvulkan_panfrost.so"
+          LLVM_NM="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"
+          if ! "$LLVM_NM" -D --defined-only "$DRIVER_SO" | grep -q 'vk_icdGetInstanceProcAddr'; then
+            echo "PanVK is missing the Vulkan ICD GetInstanceProcAddr entrypoint" >&2
+            exit 1
+          fi
+          gradle --no-daemon -p android/launcher-driver :app:assembleRelease \
+            -PpanvkDriverSo="$DRIVER_SO"
+          cp android/launcher-driver/app/build/outputs/apk/release/app-release.apk \
+            dist/PanVK-Mali-FCL-Zalith.apk
+
+      - name: Upload driver packages
         uses: actions/upload-artifact@v4
         with:
-          name: lib
-          path: dist/*.zip
+          name: android-drivers
+          path: |
+            dist/*.zip
+            dist/*.apk
