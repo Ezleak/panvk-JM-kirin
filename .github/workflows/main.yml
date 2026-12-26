@@ -35,7 +35,7 @@ jobs:
           sudo apt-get install -y \
             meson ninja-build glslang-tools pkg-config \
             python3-mako python3-packaging python3-yaml \
-            spirv-tools \
+            spirv-tools-dev \
             clang llvm-dev libclang-dev \
             "clang-$LLVM_VERSION" "llvm-$LLVM_VERSION-dev" "libclang-$LLVM_VERSION-dev" \
             "libclc-$LLVM_VERSION-dev" "libllvmspirvlib-$LLVM_VERSION-dev"
