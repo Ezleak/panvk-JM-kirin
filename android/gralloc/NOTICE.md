@@ -38,10 +38,10 @@ interface.
 
 ## Link stubs (`stubs.txt`, `mkstubs.py`)
 
-The driver has to be linked against `libui.so`, `libutils.so`, `libcutils.so`, `liblog.so`,
-`libnativewindow.so` and the platform `libc++.so`. Instead of copies of a device's libraries,
-`mkstubs.py` builds empty libraries with the same names and exported symbols (listed in
-`stubs.txt`, taken from an Android 12 system image) at build time. They contain no code from those
-libraries and are never shipped: on the device, Android loads its own.
+The driver links against Android's mapper 4 and gralloc types, HIDL, base, utils, cutils, log,
+native-window, sync and libc++ libraries, and libui for mapper 5 where available. Instead of copies
+of a device's libraries, `mkstubs.py` builds empty libraries with the same names and exported
+symbols (listed in `stubs.txt`, taken from an Android 12 system image) at build time. They contain
+no code from those libraries and are never shipped: on the device, Android loads its own.
 
 `stubs.txt` and `mkstubs.py` are part of this project (MIT).
