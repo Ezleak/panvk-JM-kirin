@@ -63,6 +63,9 @@ Mali-G71（Kirin 960 / Hi3660）属于已构建的 v7 JM 架构目标；该具�
 6. **构建优化**
    `-Os`、关闭 `panfrost-disassemble`，只编译 JM v6 / v7 / v9；正式包体积比全量构建明显减小。
 
+7. **Kirin / Honor Android swapchain**
+   参考 SoulExit PanVK 在 Huawei gralloc 上的修复：请求 CPU 读写 usage，避免麒麟设备把手机画面 swapchain 分配成 PanVK 无法读取的 AFBC 布局；kbase 上关闭不支持的 sync-object payload copy，避免 Android 每帧 present 失败。Honor 9 / Mali-G71 尚需实机验证。
+
 ## 构建
 
 Linux / WSL，需要 Android NDK（arm64，默认 API 28）、meson、ninja、glslangValidator，以及带 clang / libclc / SPIR-V 翻译器的 LLVM：
