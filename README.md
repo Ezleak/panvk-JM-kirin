@@ -73,6 +73,9 @@ Linux / WSL，需要 Android NDK（arm64，默认 API 28）、meson、ninja、gl
 
 API 28 是默认目标，以兼容 Android 9。API 28/29 构建不链接 Android 11 引入的 IMapper 4 库，运行时使用通用 gralloc 回退；可用 `ANDROID_API_LEVEL` 覆盖目标 API。
 
+PanVK 已导出 `vkGetInstanceProcAddr` 并支持 `VK_EXT_headless_surface`。需要绕过窗口显示的 Vulkan swapchain 可设置 `DISPLAY_NO_SURFACE=1`，强制使用 headless swapchain；它是 Mesa `MESA_VK_WSI_HEADLESS_SWAPCHAIN` 的别名，不会把画面显示到手机屏幕。
+这不等于 Minecraft Java 版启动器所需的 OpenGL 渲染器；FoldCraftLauncher 和 ZalithLauncher 不能直接把 PanVK 当作 OpenGL 驱动使用。
+
 产物为本地的 `dist/mali-panvk-27.0.0-devel.zip`；正式包见 Releases。
 
 ## 日志

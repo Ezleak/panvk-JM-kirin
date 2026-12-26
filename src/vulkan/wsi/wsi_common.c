@@ -291,8 +291,9 @@ wsi_device_init(struct wsi_device *wsi,
       }
    }
 
-   wsi->force_headless_swapchain =
-      debug_get_bool_option("MESA_VK_WSI_HEADLESS_SWAPCHAIN", false);
+   wsi->force_headless_swapchain = debug_get_bool_option(
+      "DISPLAY_NO_SURFACE",
+      debug_get_bool_option("MESA_VK_WSI_HEADLESS_SWAPCHAIN", false));
 
    if (dri_options) {
       if (driCheckOption(dri_options, "adaptive_sync", DRI_BOOL))
