@@ -21,7 +21,7 @@ jobs:
       - name: 1
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson glslangValidator
+          sudo apt-get install -y meson glslang
           bash build.sh
   
       - name: Upload .so
